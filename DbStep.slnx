@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DbStep.Core/DbStep.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DbStep.Core.Tests/DbStep.Core.Tests.csproj" />
+  </Folder>
+</Solution>
