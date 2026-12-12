@@ -85,14 +85,30 @@ public class NomeDeScriptTests
         Assert.Contains("snake_case", erro);
     }
 
-    [Fact]
-    public void Rejeita_descricao_com_excesso_de_caracteres()
-    {
-        var descricao = new string('a', 101);
-        var nomeDoArquivo = $"00000001_{descricao}.sql";
+[Fact]
+public void Rejeita_descricao_com_excesso_de_caracteres()
+{
+    var descricao = new string('a', 151);
+    var nomeDoArquivo = $"00000001_{descricao}.sql";
 
-        var ok = NomeDeScript.TentarAnalisar(nomeDoArquivo, out var nome, out var erro);
+    var ok = NomeDeScript.TentarAnalisar(nomeDoArquivo, out var nome, out var erro);
 
-        Assert.False(ok);
-    }
+    Assert.False(ok);
+    Assert.Null(nome);
+    Assert.NotNull(erro);
+    Assert.Contains("150", erro); // só se a sua mensagem citar o limite
+}
+
+[Fact]
+public void Aceita_descricao_com_exatamente_qtd_maxima_de_caracteres()
+{
+    var descricao = new string('a', 150);
+    var nomeDoArquivo = $"00000001_{descricao}.sql";
+
+    var ok = NomeDeScript.TentarAnalisar(nomeDoArquivo, out var nome, out var erro);
+
+    Assert.True(ok, erro);
+    Assert.NotNull(nome);
+    Assert.Equal(150, nome.Descricao.Length);
+}
 }

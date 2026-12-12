@@ -11,7 +11,7 @@ public sealed record NomeDeScript
 {
     private const string Extensao = ".sql";
     private const int QuantidadeDeDigitos = 8;
-    private const int TamanhoMaximoDescicao = 100;
+    private const int TamanhoMaximoDescicao = 150;
 
     public int Numero { get; }
     public string Descricao { get; }

@@ -21,6 +21,8 @@ NNNNNNNN_descricao_em_snake_case.sql
 - Só caracteres ASCII: dígitos de `0` a `9` e letras minúsculas de `a` a `z`. Dígitos de outros alfabetos
   e letras com acento são recusados.
 - A descrição usa snake_case: palavras separadas por um único `_`, sem `_` no início nem no fim.
+- A descrição tem no máximo **150** caracteres, então o nome do arquivo tem no máximo 163
+  (8 dígitos + `_` + 150 + `.sql`). Isso dimensiona a coluna `nome` de `schema_version`.
 - O nome do arquivo é informado sem pasta.
 - Ao validar, o DbStep informa o **primeiro** problema encontrado, com uma mensagem em português.
 - Regra implementada e testada no módulo 1.3 (`NomeDeScript`).
@@ -31,6 +33,17 @@ NNNNNNNN_descricao_em_snake_case.sql
 - Os scripts são aplicados em **ordem numérica**. Lacunas são permitidas (`00000001`, `00000005`...).
 - Um script faz **uma coisa só**.
 - Scripts SQL são específicos de cada banco.
+
+### Pasta de scripts
+
+- O DbStep lê só os arquivos `.sql` da **própria pasta**, sem subpastas. Outros arquivos são ignorados.
+- A extensão é reconhecida sem diferenciar maiúsculas, para que `.SQL` seja apontado como erro de
+  nome em vez de ser ignorado.
+- Os arquivos precisam estar em **UTF-8**, com ou sem BOM. Outra codificação é um problema.
+- Dois arquivos com o mesmo número são um problema: nenhum dos dois é aceito.
+- Os problemas são acumulados e mostrados juntos.
+- Pasta inexistente é erro de configuração.
+- Implementado e testado no módulo 2.1 (`LeitorDePastaDeScripts`).
 
 ### Imutabilidade e direção
 
@@ -60,6 +73,11 @@ trata antes de enviar o texto ao banco.
 - Algoritmo **SHA-256**, em **hexadecimal minúsculo**.
 - Calculado sobre o conteúdo em **UTF-8 sem BOM**, com **CRLF convertido em LF**.
 - Assim o mesmo script gera o mesmo checksum no Windows e no Linux.
+- Um BOM (`U+FEFF`) no início do texto é descartado antes do cálculo.
+- Só `CRLF` vira `LF`: um `CR` isolado não é alterado.
+- Nenhuma outra normalização: espaços e a quebra de linha final **contam**. Acrescentar uma linha em
+  branco ao fim de um script já aplicado é uma alteração e gera erro.
+- Implementado e testado no módulo 1.4 (`ChecksumDeScript`).
 
 ## 3. Esquema de controle
 
@@ -128,3 +146,36 @@ Atenção ao pool de conexões: fechar a conexão pode não encerrar a sessão, 
 
 Por padrão é o número do **último script da pasta**. Pode ser sobrescrita no appsettings. A versão do banco
 considera apenas scripts com estado `aplicado`. Banco à frente da mínima é compatível; banco atrás não é.
+
+## 6. Plano de execução
+
+O plano responde, para cada script, o que acontece com ele, comparando a pasta com `schema_version`.
+
+| Status | Quando | Bloqueia? |
+|---|---|---|
+| `Pendente` | Está na pasta, não está no banco e o número é maior que o maior aplicado | não |
+| `Aplicado` | Registrado como `aplicado` e com checksum igual ao do arquivo | não |
+| `Alterado` | Registrado como `aplicado`, mas o checksum do arquivo difere | sim |
+| `Falhou` | Registrado como `falhou` | sim |
+| `EmExecucao` | Registrado como `em_execucao` | sim |
+| `Ausente` | Há registro no banco e não há arquivo na pasta | sim |
+| `Retroativo` | Está na pasta, não está no banco e o número é menor que o maior **aplicado** | sim |
+
+- Qualquer item que bloqueia impede aplicar: o DbStep mostra o status, mas não executa nada.
+- Os pendentes são aplicados em ordem numérica. Lacunas são permitidas.
+- O "maior aplicado" considera apenas registros com estado `aplicado`.
+- A correção de um retroativo é renumerar o script para um número maior que o maior aplicado.
+- Implementado e testado no módulo 2.2 (`PlanejadorDeExecucao`).
+
+
+## 7. Scaffold de scripts
+
+- O **próximo número** é o último número da pasta mais um. Pasta vazia começa em `00000001`. Lacunas não são preenchidas.
+- O scaffold **não conecta ao banco**. Se a pasta tiver problemas de leitura (seção 1), ele recusa e lista os problemas.
+- Se o último número já for `99999999`, ele recusa: não há próximo número.
+- A descrição é digitada em texto livre. O nome do arquivo usa a descrição em snake_case: sem acentos, em minúsculas, com `_` no lugar do que não for `a-z` ou `0-9`, sem `_` repetido nem nas pontas. O texto digitado (sem espaços nas pontas) vai para o cabeçalho.
+- Quebra de linha e caracteres de controle na descrição são recusados, porque encerrariam o comentário do cabeçalho.
+- O nome final é validado pelas regras da seção 1.
+- O arquivo tem o cabeçalho da seção 1 (4 linhas) seguido de uma linha em branco. O texto do banco é `PostgreSQL`, `MySQL` ou `SQL Server`. A data é a **local**, no formato `aaaa-MM-dd`.
+- O arquivo é gravado em UTF-8 sem BOM, com quebra de linha `LF`, e **nunca sobrescreve** um arquivo existente.
+- Implementado e testado no módulo 3 (`ProximoNumeroDeScript`, `DescricaoDeScript`, `MontadorDeScript`, `ScaffoldDeScript`).

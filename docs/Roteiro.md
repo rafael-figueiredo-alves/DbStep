@@ -11,13 +11,15 @@ Legenda: `[x]` pronto, `[ ]` pendente.
 
 - [x] 1.1 Documentação (README e `docs/`)
 - [x] 1.2 Solução e estrutura de projetos
-- [ ] 1.3 Regra do nome do script (`NNNNNNNN_descricao.sql`), em TDD
-- [ ] 1.4 Checksum SHA-256, em TDD
+- [x] 1.3 Regra do nome do script (`NNNNNNNN_descricao.sql`), em TDD
+- [x] 1.4 Checksum SHA-256, em TDD
 
 ### Demais módulos
 
-- [ ] 2. Scripts: leitura da pasta, validação de nomes, checksum e plano de execução
-- [ ] 3. Scaffold de scripts (próximo número livre, nome e cabeçalho)
+- [x] 2. Scripts
+  - [x] 2.1 Leitura da pasta (nomes, repetidos, UTF-8, conteúdo e checksum)
+  - [x] 2.2 Plano de execução (o que falta aplicar e o status de cada script)
+- [x] 3. Scaffold de scripts (próximo número livre, nome e cabeçalho)
 - [ ] 4. Configuração: appsettings em camadas, validação e resumo com a senha mascarada
 - [ ] 5. Provedor PostgreSQL: conexão, trava, esquema de controle e execução
 - [ ] 6. Registro de versões: `schema_version` e `app_version`
