@@ -20,6 +20,8 @@ apagar a antiga.
 | D13 | Solução em formato **`.slnx`** | É o formato padrão do `dotnet new sln` desde o .NET 10: XML curto, fácil de ler e de versionar | `.sln` clássico (`--format sln`) |
 | D14 | Só `DbStep.Core` e `DbStep.Core.Tests` no início. Cada projeto novo nasce no módulo que precisar dele. Código em `src/`, testes em `tests/` | Projeto vazio é ruído e referência sem uso | Criar toda a estrutura de uma vez |
 | D15 | `global.json` fixa o SDK (`11.0.100`, `rollForward: latestFeature`) e escolhe o **Microsoft Testing Platform** como runner de `dotnet test`. `Directory.Build.props` centraliza framework, nullable, usings implícitos e `TreatWarningsAsErrors` | Build reproduzível e configuração em um lugar só. Avisos viram erros desde o início | Configurar projeto a projeto; runner VSTest |
+| D16 | Regra do nome do script: número **maior que zero**, extensão estritamente `.sql` minúscula, só ASCII, descrição em snake_case sem `_` nas pontas nem duplicado; informa só o **primeiro** erro. Validação caractere a caractere, sem regex, e construtor privado (só existe `NomeDeScript` válido) | Evita armadilhas do regex em .NET (`\d` com dígitos de outros alfabetos, `$` antes de quebra de linha final). Mensagem clara e testada para cada regra | Regex; lançar exceção; listar todos os erros de uma vez |
+| D17 | Nomes de tipos e membros do **domínio** em português (`NomeDeScript`, `Numero`). Termos técnicos do .NET mantêm o nome original | Coerência com o contrato e com a documentação, que usam os mesmos termos | Identificadores em inglês |
 
 ## Pendências
 

@@ -17,7 +17,13 @@ NNNNNNNN_descricao_em_snake_case.sql
 - Exemplos válidos: `00000001_cria_tabela_clientes.sql`, `00000012_insere_perfis_padrao.sql`.
 - Exemplos inválidos: `1_cria.sql` (poucos dígitos), `00000001-cria.sql` (hífen),
   `00000001_Cria Tabela.sql` (maiúscula e espaço).
-- O detalhe final da regra (por exemplo, se `00000000` vale) é fixado com testes no módulo 1.3.
+- O número precisa ser **maior que zero** (`00000000` é inválido).
+- Só caracteres ASCII: dígitos de `0` a `9` e letras minúsculas de `a` a `z`. Dígitos de outros alfabetos
+  e letras com acento são recusados.
+- A descrição usa snake_case: palavras separadas por um único `_`, sem `_` no início nem no fim.
+- O nome do arquivo é informado sem pasta.
+- Ao validar, o DbStep informa o **primeiro** problema encontrado, com uma mensagem em português.
+- Regra implementada e testada no módulo 1.3 (`NomeDeScript`).
 
 ### Ordem e unicidade
 

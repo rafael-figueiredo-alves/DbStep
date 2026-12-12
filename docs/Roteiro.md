@@ -10,7 +10,7 @@ Legenda: `[x]` pronto, `[ ]` pendente.
 ### Módulo 1: Fundamentos
 
 - [x] 1.1 Documentação (README e `docs/`)
-- [ ] 1.2 Solução e estrutura de projetos
+- [x] 1.2 Solução e estrutura de projetos
 - [ ] 1.3 Regra do nome do script (`NNNNNNNN_descricao.sql`), em TDD
 - [ ] 1.4 Checksum SHA-256, em TDD
 
