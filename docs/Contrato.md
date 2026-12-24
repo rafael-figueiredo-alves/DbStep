@@ -104,8 +104,8 @@ Nenhum projeto escreve script para ele.
 
 | Coluna | Tipo | Descrição |
 |---|---|---|
-| `aplicacao` | texto | Nome da aplicação (vem do appsettings) |
-| `versao` | texto | Versão da aplicação |
+| `aplicacao` | texto, até 100 caracteres | Nome da aplicação (vem do appsettings) |
+| `versao` | texto, até 50 caracteres | Versão da aplicação |
 | `versao_minima_banco` | int | Número do script mínimo que o banco precisa ter |
 | `registrada_em` | data/hora | Quando foi registrada |
 | `registrada_por` | texto | Quem registrou |

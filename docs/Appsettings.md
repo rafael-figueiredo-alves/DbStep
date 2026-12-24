@@ -13,6 +13,7 @@ o resto do arquivo. Sem variáveis de ambiente.
   "DbStep": {
     "Aplicacao": "MeuApp",
     "VersaoAplicacao": "1.0.0",
+    "Ambiente": "Local",
     "Tipo": "PostgreSQL",
     "PastaScripts": "../database/scripts",
     "VersaoMinimaBanco": null
@@ -24,7 +25,7 @@ o resto do arquivo. Sem variáveis de ambiente.
 }
 ```
 
-> Os nomes das chaves são a proposta atual e serão confirmados no módulo 4 (Configuração).
+> Os nomes das chaves foram confirmados no módulo 4 (D28).
 
 ## Chaves da seção `DbStep`
 
@@ -32,9 +33,36 @@ o resto do arquivo. Sem variáveis de ambiente.
 |---|---|---|
 | `Aplicacao` | sim | Nome da aplicação, registrado nas tabelas de controle |
 | `VersaoAplicacao` | não | Se ausente, o modo interativo pergunta e o comando direto aceita `--versao-app` |
+| `Ambiente` | sim | `Local` ou `Producao`. Defina em cada arquivo de ambiente. Se faltar, é erro de configuração: o DbStep não adivinha |
 | `Tipo` | sim | `PostgreSQL`, `MySQL` ou `SqlServer`. Outro valor gera erro listando os aceitos |
-| `PastaScripts` | sim | Pasta dos scripts, **relativa ao arquivo de configuração** (não ao diretório atual) |
+| `PastaScripts` | sim | Pasta dos scripts, **relativa à pasta dos arquivos de configuração** (não ao diretório atual) |
 | `VersaoMinimaBanco` | não | Padrão: número do último script da pasta. Pode ser sobrescrita |
+
+## Validação
+
+A validação junta **todos os problemas** e os mostra de uma vez, cada um com a chave. Nenhuma mensagem repete o
+valor informado (a connection string pode ter senha). Valor em branco conta como ausente.
+
+| Chave | Regra |
+|---|---|
+| `Aplicacao` | Obrigatória, até 100 caracteres, sem quebra de linha nem caracteres de controle |
+| `VersaoAplicacao` | Opcional, até 50 caracteres, mesmas restrições |
+| `Ambiente` | Obrigatória: `Local` ou `Producao`, sem diferenciar maiúsculas. `Produção` (com acento) é recusada |
+| `Tipo` | Obrigatório: `PostgreSQL`, `MySQL` ou `SqlServer`, sem diferenciar maiúsculas |
+| `PastaScripts` | Obrigatória, resolvida a partir da pasta dos arquivos, e a pasta precisa existir |
+| `VersaoMinimaBanco` | Opcional: inteiro de 1 a 99999999 |
+| `ConnectionStrings:Default` | Obrigatória, em pares `chave=valor` separados por `;` |
+
+**Trava de consistência:** se um arquivo carregado tiver `.Production.` no nome e o `Ambiente` for `Local`, é um
+problema de configuração (esquecimento típico: o `Ambiente` do arquivo base vence). O ambiente continua vindo só
+da chave: o nome do arquivo nunca o define sozinho.
+
+## Resumo exibido
+
+Antes de agir, a console e a Web mostram um resumo da configuração: aplicação, versão, ambiente, tipo de banco,
+**servidor, porta, banco e usuário**, a pasta de scripts e os **nomes** dos arquivos usados. A senha aparece só
+como `********` (tamanho fixo), e a connection string nunca aparece. O resumo reconhece as chaves pelos apelidos de
+cada banco, por exemplo `Host`/`Server`/`Data Source` para o servidor e `Username`/`User ID`/`Uid` para o usuário.
 
 ## Camadas de arquivos
 
@@ -46,6 +74,16 @@ appsettings.json              (base, pode ser versionado, sem segredos)
 appsettings.Development.json  (local)
 appsettings.Production.json   (produção: NUNCA versionar, contém segredos)
 ```
+
+Regras das camadas:
+
+- Todos os arquivos precisam estar na **mesma pasta**. Arquivos de pastas diferentes são erro de configuração.
+- Uma pasta só **lista** os `appsettings*.json` que ela contém. Quem escolhe quais camadas aplicar é o chamador
+  (a console pergunta; o comando direto recebe os arquivos). Aplicar todos faria o arquivo de produção vencer o
+  de desenvolvimento numa máquina local.
+- Cada ambiente define o seu `DbStep:Ambiente`: `Local` em `appsettings.Development.json` e `Producao` em
+  `appsettings.Production.json`.
+- Mensagens de erro nunca mostram a connection string.
 
 ## Seção `Seguranca` (opcional)
 

@@ -20,7 +20,10 @@ Legenda: `[x]` pronto, `[ ]` pendente.
   - [x] 2.1 Leitura da pasta (nomes, repetidos, UTF-8, conteúdo e checksum)
   - [x] 2.2 Plano de execução (o que falta aplicar e o status de cada script)
 - [x] 3. Scaffold de scripts (próximo número livre, nome e cabeçalho)
-- [ ] 4. Configuração: appsettings em camadas, validação e resumo com a senha mascarada
+- [x] 4. Configuração
+  - [x] 4.1 Modelo e leitura das camadas de appsettings
+  - [x] 4.2 Validação (todos os problemas acumulados)
+  - [x] 4.3 Resumo com a senha mascarada
 - [ ] 5. Provedor PostgreSQL: conexão, trava, esquema de controle e execução
 - [ ] 6. Registro de versões: `schema_version` e `app_version`
 - [ ] 7. Execução: transação, progresso por eventos, erros, log em arquivo e retenção

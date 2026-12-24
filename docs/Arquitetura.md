@@ -29,7 +29,8 @@ graph TD
 
 ## Regras
 
-1. `DbStep.Core` **nunca** referencia driver de banco nem Spectre.Console.
+1. `DbStep.Core` **nunca** referencia driver de banco nem Spectre.Console. Pacotes da família
+   `Microsoft.Extensions` (como `Microsoft.Extensions.Configuration.Json`, D26) são permitidos.
 2. O progresso é reportado por **eventos ou `IProgress<T>`**. O núcleo nunca escreve no console. Assim a
    console e o Blazor mostram o mesmo andamento.
 3. Cada banco implementa a mesma interface de provedor (padrão **Strategy**), que cobre: trava, esquema de

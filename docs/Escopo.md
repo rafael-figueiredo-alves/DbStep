@@ -47,6 +47,9 @@ remoções, sempre por scripts versionados, no ambiente local e em produção (M
 Local e produção usam a mesma ferramenta e o mesmo fluxo. O que muda é a proteção: em produção o DbStep mostra
 o destino (servidor, banco, usuário, nunca a senha), lista os pendentes, pergunta se o backup do banco foi feito e exige confirmação digitada.
 
+O ambiente é informado pela chave obrigatória `DbStep:Ambiente` (`Local` ou `Producao`), ver D28 e
+[appsettings.md](appsettings.md).
+
 ## Fases
 
 - **Fase 1:** núcleo, provedores, console interativa, comandos diretos e `DbStep.Client`.
